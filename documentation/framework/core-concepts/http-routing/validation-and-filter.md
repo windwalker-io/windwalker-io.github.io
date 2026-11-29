@@ -156,8 +156,9 @@ With the input `"  Hello World PHP "`, the value becomes `"hello-world-php"`.
 
 ## Asserts
 
-`#[Assert]` takes a rule string and checks the value. The rules are the
-same as the filter rules, such as `range`, `length`, `email`, and `regex`:
+`#[Assert]` takes rule strings, closures, or validator objects, and
+checks the value. The rules are the same as the filter rules, such as
+`range`, `length`, `email`, and `regex`:
 
 ```php
 <?php
@@ -186,6 +187,37 @@ field must be present.
 
 `Assert` is repeatable, so one parameter can have several asserts. Each one
 is checked in order.
+
+Pass several commands to one `Assert`. They run in order. A closure passes
+when it returns a truthy value. A validator object passes when its `test()`
+method returns `true`. Use first-class callable syntax for closures, because
+attribute arguments cannot contain arrow functions:
+
+```php
+<?php
+
+use Windwalker\Core\Attributes\Assert;
+use Windwalker\Core\Attributes\Request\BodyValue;
+use Windwalker\Filter\Rule\Regex;
+
+public function store(
+    #[BodyValue, Assert('string', ctype_alnum(...))]
+    ?string $name = null,
+    #[BodyValue, Assert('required', is_numeric(...), new Regex('/^\d+$/'))]
+    ?string $code = null,
+): JsonResponse {
+    //
+}
+```
+
+The `nullable` and `strict` options are set after the commands. Use the
+named form, or pass them in order:
+
+```php
+#[Assert('int', strict: true)]           // '5' fails, 5 passes
+#[Assert('int', false, true)]            // nullable: false, strict: true
+```
+
 
 ### Required
 

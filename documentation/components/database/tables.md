@@ -163,8 +163,9 @@ input.
 :::
 
 ::: info
-SQLite supports check constraints only when the table is created. Adding a
-check to an existing SQLite table raises a `LogicException`.
+On SQLite, `addCheck()` on an existing table raises a `LogicException`. Add the
+check in an `update()` callback instead, because SQLite rebuilds the table
+there. See [Updating a Table with a Schema](#updating-a-table-with-a-schema).
 :::
 
 ::: warning
@@ -488,8 +489,8 @@ configuration.
 :::
 
 ::: info
-SQLite cannot rename or modify a column in every case. Check the result on
-SQLite before you rely on these changes.
+On SQLite, `renameColumn()`, `modifyColumn()` and `dropColumn()` raise a
+`LogicException`. To change columns on SQLite, use `update()`.
 :::
 
 ## Adding and Dropping Indexes and Constraints
@@ -563,8 +564,8 @@ described in [Indexes and Constraints in a Definition](#indexes-and-constraints-
 :::
 
 ::: info
-SQLite cannot add constraints to an existing table in every case. Check the
-result on SQLite before you rely on these operations.
+On SQLite, `addConstraint()` and `addCheck()` raise a `LogicException` for an
+existing table. Use `update()` to add or replace constraints.
 :::
 
 ## Updating a Table with a Schema
@@ -601,9 +602,19 @@ first, as described in [Schema Diff](/documentation/components/database/schema-d
 :::
 
 ::: info
-On SQLite, `update()` fails when a column that already exists must be
-modified, because SQLite does not support modifying columns. It works when
-the definition only adds new columns.
+On SQLite, `update()` rebuilds the table: it creates a new table, copies the
+rows, drops the old table and renames the new one. Columns, indexes and
+constraints that the Schema does not change keep their original definitions,
+and the AUTOINCREMENT counter is kept.
+
+```php
+$table->update(
+    static function (Schema $schema) {
+        $schema->varchar('title')->length(200);
+        $schema->dropColumns('legacy_flag');
+    },
+);
+```
 :::
 
 To change a table and keep it in sync with the definition in one step, see
@@ -637,8 +648,8 @@ keeps the old rule.
 :::
 
 ::: info
-On SQLite, a check cannot be changed in place, because checks cannot be added
-to an existing table.
+On SQLite, `update()` replaces the check during the table rebuild, so the new
+expression takes effect. `addCheck()` alone cannot change an existing check.
 :::
 
 ## Building a Schema Manually
@@ -672,8 +683,9 @@ $articles->getName(); // 'articles'
 Pass `false` as the second argument to rename the current manager in place
 instead.
 
-`truncate()` removes every row and keeps the table structure. `drop()`
-removes the table:
+`truncate()` removes every row and keeps the table structure. On SQLite, it
+also resets the AUTOINCREMENT counter, so the next id starts again from 1.
+`drop()` removes the table:
 
 ```php
 $table->truncate();

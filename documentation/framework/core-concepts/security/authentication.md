@@ -416,6 +416,51 @@ $resultSet->getMatchedResult();  // The 'ldap' AuthResult.
 `invalidCredential()`. An unknown method name throws a
 `BadMethodCallException`.
 
+## User Adapter
+
+`UserAuthAdapterInterface` gives code the current user without knowing how
+users are stored. Its methods are `isLogin()`, `load()`, `getCurrent()`,
+`isExists()`, and `can()`. Inject it like any other service:
+
+```php
+use Windwalker\Core\Auth\UserAuthAdapterInterface;
+
+class ProfileController
+{
+    public function show(UserAuthAdapterInterface $userAuth): array
+    {
+        if (!$userAuth->isLogin()) {
+            return ['guest' => true];
+        }
+
+        return ['user' => $userAuth->getCurrent()];
+    }
+}
+```
+
+By default the container binds `NullUserAuthAdapter`, which treats every
+request as a guest. Luna binds its own adapter, as described in
+[Users](/documentation/luna/systems/user/users#framework-user-adapter).
+To use your own adapter, bind it in a service provider:
+
+```php
+use Windwalker\Core\Auth\UserAuthAdapterInterface;
+use Windwalker\DI\Container;
+use Windwalker\DI\ServiceProviderInterface;
+
+class UserAuthProvider implements ServiceProviderInterface
+{
+    public function register(Container $container): void
+    {
+        $container->prepareSharedObject(MyUserAuthAdapter::class)
+            ->alias(
+                UserAuthAdapterInterface::class,
+                MyUserAuthAdapter::class,
+            );
+    }
+}
+```
+
 ## Details
 
 The `Authentication` class, `ResultSet`, and the built-in methods are

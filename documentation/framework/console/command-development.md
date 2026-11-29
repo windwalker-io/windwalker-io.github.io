@@ -177,8 +177,19 @@ if (!$io->askConfirmation('Continue?', false)) {
 
 $env = $io->askChoice('Environment?', ['dev', 'prod'], 'dev');
 
+$target = $io->askSelect(
+    'Deploy target?',
+    ['staging' => 'Staging', 'live' => 'Live'],
+    'staging',
+);
+
 $secret = $io->askAndHideAnswer('API token?');
 ```
+
+`askSelect()` shows an arrow-key menu and returns the key of the chosen
+option. Move with the arrow keys or `k` and `j`, and press Enter to confirm.
+It needs an interactive terminal on Linux and macOS. Otherwise it falls back
+to `askChoice()`, which also runs on Windows.
 
 `askAndValidate()` repeats the question until a callback accepts the
 answer. Use `askAndHideAnswer()` for passwords and tokens so the

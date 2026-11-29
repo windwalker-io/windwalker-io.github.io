@@ -156,6 +156,44 @@ $lang->trans('app.greeting', ['name' => 'Sakura']);
 $lang->trans('app.greeting', name: 'Sakura');
 ```
 
+## Escaping Arguments
+
+Arguments are HTML-escaped by default, so user input is safe in HTML output.
+The escaping applies to named arguments, positional arguments and `replace()`.
+The translation text itself is not escaped:
+
+```php
+echo $lang->trans('app.greeting', name: '<b>Sakura</b>');
+// Hello &lt;b&gt;Sakura&lt;/b&gt;
+```
+
+Wrap a trusted HTML value with `raw()` to output it unchanged:
+
+```php
+use function Windwalker\raw;
+
+echo $lang->trans('app.greeting', name: raw('<b>Sakura</b>'));
+// Hello <b>Sakura</b>
+```
+
+::: warning
+`raw()` output is never escaped. Do not wrap user-provided text in `raw()`.
+:::
+
+Use `setEscaper()` on the `Language` object to replace the escaper, or pass
+`null` to turn escaping off:
+
+```php
+$lang->setEscaper(fn (string $value): string => strip_tags($value));
+
+$lang->setEscaper(null);
+```
+
+::: warning
+With `setEscaper(null)`, user input reaches the output unchanged. Escape it
+yourself before you output it.
+:::
+
 ## Looking Up a Key
 
 Use `has()` to check whether a key exists, and `get()` when you need the

@@ -280,6 +280,7 @@ export const frameworkSidebar = computed<DefaultTheme.SidebarItem[]>(() => {
             { text: 'Running Code', link: `/${frameworkRoutePrefix}/console/commands/running-code` },
             { text: 'Code Generator', link: `/${frameworkRoutePrefix}/console/commands/code-generator` },
             { text: 'Maintenance', link: `/${frameworkRoutePrefix}/console/commands/maintenance` },
+            { text: 'Debug Commands', link: `/${frameworkRoutePrefix}/console/commands/debug` },
           ],
         },
       ]

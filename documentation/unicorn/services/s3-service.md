@@ -130,7 +130,7 @@ The client created by `StorageFactory::s3Client()` also reads these keys:
 | `endpoint` | `string` | Custom endpoint for an S3-compatible service. |
 | `http` | `array` | HTTP client options. |
 | `args` | `array` | Arguments added to every command, such as `ACL`. |
-| `public_host` | `string` | Replaces `ObjectURL` in results. |
+| `public_host` | `string` | Host for public viewer URLs. Overrides `cdn.root`. |
 | `cdn.auto_clear_cache` | `bool` | Clears the CloudFront cache for a changed key. |
 | `cdn.id` | `string` | CloudFront distribution ID for cache clearing. |
 
@@ -201,7 +201,7 @@ $s3->runCommand('HeadBucket', [
 ## URLs and Hosts
 
 `S3Service` builds URLs from the endpoint, the bucket, and the subfolder.
-The CDN root takes priority for public URLs when it is set:
+For public URLs, `public_host` takes priority, then `cdn.root`:
 
 ```php
 // The storage host, in virtual style: bucket.endpoint/subfolder.
@@ -210,7 +210,7 @@ $s3->getHost();
 // The storage host, in path style: endpoint/bucket/subfolder.
 $s3->getHost(true, true);
 
-// The CDN root when cdn.root is set, else the storage host.
+// public_host, else cdn.root, else the storage host.
 $s3->getViewerHost();
 
 // A public URL for a key, built from the viewer host.
@@ -224,8 +224,8 @@ $key = $s3->getPathFromFullUrl($url);
 dotted bucket name, or when `$pathStyle` is `true`.
 
 ::: warning
-`getPathFromFullUrl()` recognizes the storage host, the path-style host, and
-the CDN root. Any other URL is returned unchanged. `deleteFile()` and
+`getPathFromFullUrl()` recognizes the storage host, the path-style host,
+the public host, and the CDN root. Any other URL is returned unchanged. `deleteFile()` and
 `getPreSignedUrl()` then use that whole string as the key, which points at
 the wrong object. Pass keys, or URLs from the same storage, to these methods.
 :::

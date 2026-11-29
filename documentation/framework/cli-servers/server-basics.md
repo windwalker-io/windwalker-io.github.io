@@ -295,11 +295,6 @@ CliServerRuntime::registerErrorReporting(
 );
 ```
 
-::: tip
-Set `APP_ENV=prod` to use the level in the config file. Any other value,
-including an unset variable, reports all errors.
-:::
-
 ## Garbage Collection
 
 Long-running processes keep objects in memory between requests. The runtime
@@ -322,8 +317,7 @@ the config.
 
 A Swoole server stops in three ways:
 
-- Press `Ctrl+C`, or send `SIGINT` or `SIGTERM` on Linux and macOS. The
-  command calls `stopServer()`.
+- Press `Ctrl+C`, or send `SIGINT` or `SIGTERM` on Linux and macOS.
 - Run `server:stop swoole:website`. The command checks `isRunning()`, then
   stops the server.
 - End the parent process. The `finally` block in `runServerProcess()` stops

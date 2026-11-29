@@ -128,6 +128,29 @@ class MyUserHandler extends UserHandler implements
 Returning `false` does not deny the action. `can()` then asks Core's `AuthService`, which is how role-based rules are checked.
 :::
 
+## Framework User Adapter
+
+Luna binds `LunaUserAuthAdapter` to the framework's
+`UserAuthAdapterInterface`. The adapter delegates to `UserService`, so your
+user handler applies here too. Inject the interface when code only needs the
+current user, and does not need Luna's services:
+
+```php
+use Windwalker\Core\Auth\UserAuthAdapterInterface;
+
+class ProfileController
+{
+    public function show(UserAuthAdapterInterface $userAuth): array
+    {
+        if (!$userAuth->isLogin()) {
+            return ['guest' => true];
+        }
+
+        return ['user' => $userAuth->getCurrent()];
+    }
+}
+```
+
 ## Related Topics
 
 - [Authentication](./authentication) explains how users log in and which events run.

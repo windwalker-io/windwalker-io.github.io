@@ -157,6 +157,20 @@ $form->add('banner', SingleImageDragField::class)
 
 `showSizeNotice(true)` shows the crop size under the drop area.
 
+## Max File Size
+
+`maxSize()` sets the largest file the browser accepts, in bytes. It works only
+when `crop()` is off. A larger file shows an alert and is not selected:
+
+```php
+$form->add('photo', SingleImageDragField::class)
+    ->maxSize(2 * 1024 * 1024); // 2 MB
+```
+
+::: warning
+The size check runs in the browser only. Check the size on the server too.
+:::
+
 ## Preview
 
 `defaultImage()` sets the picture to show when the field is empty.
@@ -227,6 +241,7 @@ Each row lists a setter and its getter.
 | `minHeight()` / `getMinHeight()` | Sets the minimum image height, in pixels. | — |
 | `crop()` / `isCrop()` | Enables the crop dialog. | `false` |
 | `showSizeNotice()` / `isShowSizeNotice()` | Shows the crop size under the drop area. | — |
+| `maxSize()` / `getMaxSize()` | Sets the maximum file size in bytes. Works only without `crop()`. | — |
 | `defaultImage()` / `getDefaultImage()` | Sets the picture shown when the field is empty. | — |
 | `ajax()` / `getAjax()` | `true` uploads to the built-in route, a string sets a custom URL. | — |
 | `previewHandler()` / `getPreviewHandler()` | Receives the image URL and returns the URL to show. | — |

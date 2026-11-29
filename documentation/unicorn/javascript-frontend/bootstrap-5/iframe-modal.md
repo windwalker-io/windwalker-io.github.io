@@ -104,9 +104,8 @@ notifyParent(1);
 
 ## Opening from a Link
 
-Add `uni-modal-link` to a link. Its value is a CSS selector for the modal
-element. The click opens the link's `href` in the modal and prevents the
-browser from navigating.
+The click opens the link's `data-href`, or its `href` when `data-href` is not
+set, in the modal. It prevents the browser from navigating.
 
 A minimal link uses the default size and height:
 
@@ -140,6 +139,18 @@ Use `data-*` attributes to change the modal for one link:
 
 The `data-resize` attribute accepts `1` or `true`. Any other value,
 including `0`, turns resizing off.
+
+Use `data-href` to open a different URL than the link's `href`. The modal
+opens `data-href` first, so the `href` stays valid for users without
+JavaScript:
+
+```html
+<a href="/admin/articles/1"
+  uni-modal-link="#article-modal"
+  data-href="/admin/articles/1/edit">
+  Edit
+</a>
+```
 
 The directive reads the `data-*` attributes when the link is set up. To
 change them later, call `open()` instead.

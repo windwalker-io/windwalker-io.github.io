@@ -11,7 +11,7 @@ This directory holds reusable operational knowledge and task-oriented guidance f
 ## Organization
 
 - `build/`: commands and validation workflow
-- `browser-testing/`: inspecting rendered pages with `playwright-core` (includes a reusable example script)
+- `browser-testing/`: inspecting rendered pages; single smoke tests use Chrome DevTools MCP first, then Playwright browser tools; scripts with `playwright-core` only for long-term or long-session repeated tests (includes a reusable example script)
 - `source-lookup/`: locating the host app and framework source, and verifying APIs against it
 - `content/`: writing and documentation conventions
 - `templates/`: task/document starter templates

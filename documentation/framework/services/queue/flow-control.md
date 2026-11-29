@@ -366,13 +366,33 @@ Choose the connection that owns the failed table with `--failer`
 php windwalker queue:retry --all --failer=database
 ```
 
-::: warning
-Run `queue:retry` with IDs or `--all`. Without either, it throws
-`InvalidArgumentException`.
+Retry only the jobs that match a filter:
+
+```bash
+php windwalker queue:retry --channel=mail --since="-2 hours"
+php windwalker queue:retry --job=SendInvoice --limit=50
+```
+
+- `--since` and `--until`: the time the job failed, such as `2026-01-01`
+  or `-2 hours`.
+- `--channel` and `--connection`: the queue or connection. Repeat them for
+  more values.
+- `--exception`: text that the exception message contains.
+- `--job`: text that the job body contains, such as a class name.
+- `--limit`: retry at most N jobs, oldest first.
+- `--dry-run`: list the matched jobs without retrying them.
+
+IDs accept numeric ranges, such as `queue:retry 5 10-20`.
+
+::: tip
+Run with `--dry-run` first to check which jobs match.
 :::
 
+Without IDs, a filter, or `--all`, the command throws:
+
 ```text
-// ERROR: InvalidArgumentException
+// ERROR: InvalidArgumentException: Please provide IDs, a filter option,
+// or use --all option.
 php windwalker queue:retry
 ```
 

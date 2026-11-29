@@ -550,12 +550,6 @@ front::post_show
 admin::dashboard
 ```
 
-::: warning
-A second route with the same name silently replaces the first one. The
-route compiler stores routes by name, so no error is raised. Check the
-names of all loaded files when you add a route.
-:::
-
 Give a route more names with `alias()`. The router finds a route by its
 name or by any of its aliases:
 

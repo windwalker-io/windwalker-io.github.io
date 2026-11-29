@@ -449,6 +449,18 @@ file. Mark the block with `data-macro`, and the renderer handles it.
 </script>
 ```
 
+Prop names must not use camelCase. HTML attributes are case-insensitive,
+so the parser lowercases them. The renderer throws an error for a camelCase
+prop name. Use kebab-case instead:
+
+```blade
+{{-- ERROR: InvalidArgumentException, prop "targetId" is camelCase --}}
+<script lang="ts" data-macro="counter"
+    data-prop:targetId="$target">
+```
+
+Use `data-prop:target-id` instead.
+
 ::: tip
 Use a blade macro for small, template-specific behavior. Use a file in
 `js` for code that more than one template shares.

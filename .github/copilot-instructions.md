@@ -48,7 +48,7 @@ This site documents Windwalker and Unicorn, whose packages are installed in a ho
 
 ## Browser testing
 
-Inspect rendered pages with `playwright-core` + local Chrome. Put temporary scripts in `tmp/` and **delete them when done**; only confirmed-reusable scripts belong in `.github/skills/browser-testing/` as examples. See `.github/instructions/browser-testing.instructions.md`.
+For a single smoke test, use the Chrome DevTools MCP tools first and the Playwright browser tools if those are unavailable; do not write a script. Write a `playwright-core` script (local Chrome) only when the user asks for a long-term repeatable test, or when a long session keeps repeating the same check. Put temporary scripts in `tmp/` and **delete them when done**; only confirmed-reusable scripts belong in `.github/skills/browser-testing/` as examples. See `.github/instructions/browser-testing.instructions.md`.
 
 ## Editing guidance
 

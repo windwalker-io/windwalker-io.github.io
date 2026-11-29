@@ -211,6 +211,238 @@ The editor dispatches its events on the `<textarea>`. Listen to
 See [Editors](/documentation/unicorn/javascript-frontend/ui/editors#nuxt-editor)
 for the JavaScript side.
 
+## AI Completion
+
+`NuxtEditorField` can show AI helpers: inline "continue writing" suggestions,
+and an **Improve** menu on the selected text. The editor sends the text to a
+server endpoint, and the endpoint calls an OpenAI compatible
+`chat/completions` API. AI is off unless the environment enables it and the
+field turns it on.
+
+### Enabling
+
+```php
+use Unicorn\Field\NuxtEditorField;
+
+$form->add('fulltext', NuxtEditorField::class)
+    ->aiComplete(true);
+```
+
+- `true`: use the built-in `ai_complete` route, `POST /ai/complete`.
+- A string: use your own URL. The endpoint must accept `prompt`, `mode`,
+  and `language`, and return `{ "data": { "text": "..." } }`.
+
+::: info
+The field ignores `aiComplete` unless `UNICORN_AI_COMPLETE_ENABLED` is `1`.
+The built-in route then returns 404.
+:::
+
+### Configuring the API
+
+The default driver, `OpenAICompletion`, reads these environment variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `UNICORN_AI_COMPLETE_ENABLED` | off | Must be `1` to enable AI. |
+| `UNICORN_AI_COMPLETE_API_KEY` | required | API key. A missing key returns a 500 error. |
+| `UNICORN_AI_COMPLETE_API_BASE` | `https://api.openai.com/v1` | Base URL of any OpenAI compatible API. |
+| `UNICORN_AI_COMPLETE_MODEL` | `gpt-6-luna` | Model name. |
+| `UNICORN_AI_COMPLETE_REASONING_EFFORT` | `none` | Reasoning effort. |
+
+::: tip
+Keep `UNICORN_AI_COMPLETE_REASONING_EFFORT` at `none`. With a reasoning
+model, the small token budget can run out while the model thinks, and the
+result is an empty string.
+:::
+
+API errors and empty results are written to the `unicorn/ai` log channel.
+
+### Customizing the Improve Menu
+
+Use `aiActions()` to choose the actions and their order. An entry is an
+action name, an `'action' => 'Label'` pair, or an array with `action`,
+`label`, and `icon`. Unknown names are ignored. The available actions are
+`fix`, `extend`, `reduce`, `simplify`, `continue`, `summarize`, and
+`translate`.
+
+```php
+use Unicorn\Field\NuxtEditorField;
+use Unicorn\Field\NuxtFieldOptions;
+
+$form->add('fulltext', NuxtEditorField::class)
+    ->aiComplete(true)
+    ->aiActions([
+        'fix',
+        'extend' => 'Make it longer',
+        [
+            'action' => 'reduce',
+            'label' => 'Shorter',
+            'icon' => 'fas fa-scissors',
+        ],
+        'translate',
+    ])
+    ->editorOptions(new NuxtFieldOptions(
+        aiLanguages: ['English', '正體中文'],
+    ));
+```
+
+- Labels default to the `unicorn.nuxt.editor.action.ai.*` language keys.
+  A custom label is used as it is, so translate it yourself.
+- `aiLanguages` is set in `editorOptions()`. It sets the languages of the
+  Translate sub-menu. The default is English, 繁體中文, and 日本語. A list
+  replaces the default. An empty list hides Translate.
+
+### Adding an AI Action
+
+`addAiAction()` adds an action or replaces one of the built-in actions. It
+takes the action name, an optional label, and an optional icon:
+
+```php
+use Unicorn\Field\NuxtEditorField;
+use Unicorn\Field\NuxtFieldOptions;
+
+$form->add('fulltext', NuxtEditorField::class)
+    ->aiComplete(true)
+    ->addAiAction(action: 'fix', label: 'Fix it', icon: 'fas fa-wrench')
+    ->editorOptions(new NuxtFieldOptions(
+        extraStylesheets: [
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/'
+                . '6.5.0/css/all.min.css',
+        ],
+    ));
+```
+
+The `icon` value is a string of CSS classes, rendered as an `<i>` element.
+Load the stylesheet that defines the classes with `extraStylesheets`.
+Iconify names are not supported.
+
+To change the built-in actions for every field, override the protected
+`$aiActions` property in a subclass of `NuxtEditorField`. A call to
+`aiActions()` replaces the whole built-in list.
+
+### Styles and Icon Fonts
+
+The editor renders in a shadow root, so page CSS does not reach it. Use
+`extraStyles` for CSS text and `extraStylesheets` for stylesheet URLs. Both
+are injected into the editor. `@font-face` rules are hoisted to the document
+automatically.
+
+```php
+use Unicorn\Field\NuxtEditorField;
+use Unicorn\Field\NuxtFieldOptions;
+
+$form->add('fulltext', NuxtEditorField::class)
+    ->editorOptions(new NuxtFieldOptions(
+        extraStyles: [
+            '@font-face {
+                font-family: "MyIcons";
+                src: url("/fonts/my-icons.woff2") format("woff2");
+            }',
+        ],
+    ));
+```
+
+### Customizing the Driver
+
+The controller depends on `AiCompletionDriverInterface`. `UnicornPackage`
+binds `OpenAICompletion` to it. To use another provider, bind your own
+implementation to the interface:
+
+```php
+interface AiCompletionDriverInterface
+{
+    public function complete(
+        string $prompt,
+        string $mode = 'continue',
+        string $language = '',
+    ): string;
+
+    public function stream(
+        string $prompt,
+        callable $onChunk,
+        string $mode = 'continue',
+        string $language = '',
+    ): void;
+
+    public function validateMode(string $mode): void;
+}
+```
+
+To change the prompts and keep `OpenAICompletion`, add modes. Instructions
+can be a string or a closure that receives the target language:
+
+```php
+use Unicorn\Module\Ai\OpenAICompletion;
+
+$driver = $container->get(OpenAICompletion::class);
+
+$driver->addMode(
+    'formal',
+    'Rewrite the text in a formal tone. Only output the result.',
+    maxTokens: 500,
+)->addMode(
+    'translate',
+    fn (string $language) => "Translate to {$language}.",
+);
+```
+
+`addMode()` replaces a built-in mode with the same name. To turn off
+built-in modes, call `disableBuiltInModes()`:
+
+```php
+$driver->disableBuiltInModes();
+$driver->disableBuiltInModes(['extend', 'reduce']);
+```
+
+Custom modes are not affected. A request for a disabled mode returns a 400
+error.
+
+### Limits
+
+- The prompt must not be empty. It is limited to 10000 characters, and a
+  longer prompt returns a 413 error.
+- The `continue` mode returns at most 40 tokens of plain text. The other
+  built-in modes return up to 500 tokens and keep markdown.
+
+### Streaming
+
+`POST /ai/complete` streams its response as `application/x-ndjson`, one JSON
+object per line:
+
+```text
+{"text":"chunk"}
+{"error":"message"}
+```
+
+An error that happens after streaming starts arrives as an `error` line.
+Validation errors, such as a missing login or an unknown mode, return a
+normal JSON error before streaming starts. A custom driver must implement
+`stream()` and `validateMode()`. With Nginx, buffering is already turned off
+by the `X-Accel-Buffering` header.
+
+## Inserting Content from JavaScript
+
+`useNuxtEditor()` returns a controller that writes into the editor from
+outside code. Wait for the promise, then call its methods:
+
+```ts
+import { useNuxtEditor } from '@windwalker-io/unicorn-next';
+
+const editor = await useNuxtEditor('#input-item-fulltext');
+
+editor.insert('# Title\n\nParagraph **bold**', {
+  format: 'markdown',
+  position: 'replace-all',
+});
+
+editor.getSelection(); // The selected plain text.
+editor.focus();
+```
+
+- `format`: `markdown` (default), `html`, or `text`.
+- `position`: `cursor`, `start`, `end`, `replace-selection` (default), or
+  `replace-all`.
+
 ## Option Reference
 
 `NuxtFieldOptions` declares these keys. Set them with `configureOptions()`,

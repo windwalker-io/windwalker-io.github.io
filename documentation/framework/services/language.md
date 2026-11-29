@@ -438,8 +438,7 @@ echo $lang->trans('user.welcome', name: $user->name);
 ```
 
 ::: warning
-The directives echo the translated text without escaping. Do not pass
-user-provided text as the key or as an argument unless you escape it.
+Never pass user-provided text as the translation key.
 :::
 
 ## Using the TranslatorTrait

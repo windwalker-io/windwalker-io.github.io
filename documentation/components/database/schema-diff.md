@@ -166,9 +166,11 @@ constraint and add it again.
 ## Platform Limits
 
 `applyDiff()` uses the regular `TableManager` operations, so the limits of
-each platform still apply. For example, SQLite cannot modify columns or add
-constraints to an existing table in every case. A diff that works on MySQL
-may need a different approach on SQLite.
+each platform still apply. On SQLite, `applyDiff()` and `sync()` cannot modify
+columns or add constraints to an existing table, because they call the methods
+that SQLite does not support. `update()` and `save()` rebuild the table on
+SQLite, so use them for those changes. A diff that works on MySQL may need a
+different approach on SQLite.
 
 ## Related Pages
 

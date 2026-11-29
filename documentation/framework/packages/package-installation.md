@@ -60,8 +60,10 @@ Omit the name to list the options of every registered package. Pass
 several names to list the options of all of them in one menu.
 
 Pass a package name, such as `lyrasoft/luna`, and the command lists
-that package's options. Enter numbers separated by commas to select
-them. Enter `0` to select `ALL` tags:
+that package's options. Each package also has a `<name> ALL` option that
+installs every tag. On Linux and macOS, type part of a name to filter the
+list, then select the options you want. On Windows, enter numbers separated
+by commas:
 
 ```bash
 # All packages

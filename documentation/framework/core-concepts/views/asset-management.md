@@ -319,6 +319,39 @@ Passing `footer` to `js()` is stored with the link, but scripts
 are not moved by that option.
 :::
 
+## Module Preload
+
+When Vite is active, Windwalker adds `<link rel="modulepreload">` tags in
+the document head for the JS chunks and CSS of each view module. The
+browser then starts loading them before the module runs. `View` calls
+`preloadViewModule()` for you, so most pages need no code.
+
+Turn the feature off in the config. The key is `modulepreload` under the
+`vite` section of `etc/conf/asset.config.php`. The default is `true`:
+
+```php
+// etc/conf/asset.config.php
+return [
+    'vite' => [
+        // ...
+        'modulepreload' => false,
+    ],
+];
+```
+
+Preload is also skipped while the Vite dev server runs.
+
+```php
+// Turn off view module preload for the current request.
+$asset->disableModulePreload();
+
+// Preload a view module by its plain key.
+$asset->preloadViewModule('front/home/home');
+
+// Preload a single JS file by URL.
+$asset->modulePreload('js/chart-chunk.js');
+```
+
 ## Path Resolution
 
 `AssetService` converts a URL in this order:

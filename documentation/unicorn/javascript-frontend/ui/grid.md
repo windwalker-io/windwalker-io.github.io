@@ -437,6 +437,26 @@ useMacro({ confirm: simpleConfirm });
 
 See [Macros](../basics/macros) for how macros are exposed to templates.
 
+### Confirming with the Grid
+
+The grid store has its own confirm methods. `confirmTrue()` asks the user
+and resolves `true` when the user confirms. `hasCheckedAndConfirmTrue()` also
+requires one checked row. When no row is checked, it shows a message and
+resolves `false`. Without a message, both show the default delete confirmation.
+
+```html
+<button type="button"
+  @click="$store.grid.hasCheckedAndConfirmTrue(
+      'Publish the selected items?'
+    ).then((ok) => {
+      if (ok) {
+        $store.grid.updateListByTask('publish');
+      }
+    })">
+  Publish
+</button>
+```
+
 ### Without a Grid
 
 A page without a list has no grid. Use the form directly, and pass the
