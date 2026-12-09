@@ -112,6 +112,12 @@ The built-in commands follow the same pattern. For example,
 `CachePurgeCommand` receives `ApplicationInterface` and resolves cache
 pools from it.
 
+Class commands declared with `#[CommandWrapper]` are registered lazily.
+The console only knows their name, aliases, description, and hidden
+flag. The command object, and so its constructor dependencies, is created
+by the container when that command is really run or looked up. No
+configuration is needed.
+
 ## Reading Input
 
 Read values from `IOInterface` by the names used in `configure()`:
@@ -183,13 +189,22 @@ $target = $io->askSelect(
     'staging',
 );
 
+$features = $io->multiSelect(
+    'Features?',
+    ['api' => 'API', 'queue' => 'Queue', 'mail' => 'Mail'],
+    ['api'],
+);
+// ['api', 'mail']
+
 $secret = $io->askAndHideAnswer('API token?');
 ```
 
 `askSelect()` shows an arrow-key menu and returns the key of the chosen
-option. Move with the arrow keys or `k` and `j`, and press Enter to confirm.
-It needs an interactive terminal on Linux and macOS. Otherwise it falls back
-to `askChoice()`, which also runs on Windows.
+option. `multiSelect()` shows a checkbox menu and returns the keys of
+all checked options as an array. The last argument is the default. It is a
+key for `askSelect()` and an array of keys for `multiSelect()`. Both throw
+`InvalidArgumentException` when `$options` is empty. On Windows they fall
+back to a `ChoiceQuestion`, because the menus are not supported there.
 
 `askAndValidate()` repeats the question until a callback accepts the
 answer. Use `askAndHideAnswer()` for passwords and tokens so the

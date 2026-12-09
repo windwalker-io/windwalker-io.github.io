@@ -20,7 +20,7 @@ Generate a new migration file with the `mig:create` command:
 php windwalker mig:create CreateProducts
 ```
 
-The file is named `{version}_{name}.php`, for example `202601011200_CreateProducts.php`. It is placed in the migration folder, which defaults to the `@migrations` path. When you run the command, it also asks whether the migration targets an entity and whether it creates or updates a table.
+The file is named `{version}_{name}.php`, for example `202601011200_CreateProducts.php`. It is placed in the migration folder, which defaults to the `@migrations` path. When you run the command, it also shows arrow-key menus that ask which entity the migration targets and whether it creates or updates a table. The entity menu is skipped when the app has no class under `App\\Entity`.
 
 ### Writing a Migration
 

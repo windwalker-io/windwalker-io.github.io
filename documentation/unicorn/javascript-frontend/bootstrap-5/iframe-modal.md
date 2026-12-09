@@ -237,7 +237,19 @@ await modal.open('/admin/articles/1/preview', {
 
 When `resize` is `true`, the frame is sized to its content after it loads,
 and the height option is not applied. The resized height is the content
-height plus 30px, with a minimum of 500px.
+height plus 30px, with a minimum of 500px. The frame is collapsed before
+the page loads, so a short page can make the frame smaller than the
+previous page did.
+
+Set `minHeight`, a number of pixels, to change the minimum. It is an
+`open()` option only, and has no `data-*` attribute:
+
+```ts
+await modal.open('/admin/articles/1/preview', {
+  resize: true,
+  minHeight: 300,
+});
+```
 
 ::: info
 Resizing reads the framed document. It works only when the framed page has

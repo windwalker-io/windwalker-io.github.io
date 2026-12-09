@@ -183,6 +183,29 @@ $form->add('manual', FileDragField::class)
 
 `layout()` replaces the default template, `@theme::field.file-drag`.
 
+## Style Customization
+
+The field reads CSS variables on `.c-file-drag`. Override them in your own stylesheet:
+
+```css
+.c-file-drag {
+  --fd-btn-bg: #0d6efd;
+  --fd-btn-color: #fff;
+  --fd-label-bg: #fafafa;
+  --fd-label-hover-bg: #eef;
+  --fd-delete-color: #c00;
+}
+```
+
+- `--fd-btn-bg`, `--fd-btn-color`: the "select file" button.
+- `--fd-label-bg`, `--fd-label-color`: the drop area.
+- `--fd-label-border-color`: the drop area border.
+- `--fd-label-hover-bg`: the drop area while a file is dragged over it.
+- `--fd-label-disabled-bg`, `--fd-label-disabled-color`: the disabled state.
+- `--fd-delete-color`: the delete control of the preview.
+
+The button no longer uses the Bootstrap `btn btn-success btn-sm` classes. It has the class `c-file-drag-input__button px-2 py-1`, so style it through the variables above.
+
 ## Options Reference
 
 `FileDragField` adds the following methods to the Windwalker `FileField`.

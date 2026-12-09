@@ -116,6 +116,40 @@ Pasted or dropped images from other hosts are not fetched by default. Set
 endpoint receives a POST with `url` and returns the same shape as the
 upload endpoint. Hosts in `imageOwnHosts` are never fetched.
 
+## Video and File Uploads
+
+Video and file uploads are opt-in. `true` uses the built-in `file_upload` route with the `default` profile. A string selects another profile. An explicit URL overrides the built-in route.
+
+```php
+$form->add('content', NuxtEditorField::class)
+    ->enableVideoUpload(true)
+    ->enableFileUpload('attachment');
+
+// Your own endpoints. Return the same JSON shape as the image upload.
+$form->add('body', NuxtEditorField::class)
+    ->videoUploadUrl((string) $nav->to('article_video_upload'))
+    ->fileUploadUrl((string) $nav->to('article_file_upload'));
+```
+
+Each enabled kind adds a toolbar button and a slash-menu item. Pasted or dropped files are routed by mime type:
+
+- `image/*`: an image node, which needs the image upload URL.
+- `video/*`: a video embed node.
+- Other types: a link whose text is the file name.
+
+A kind that is not enabled is ignored on paste and drop. Uploaded files are inserted as plain links, with no file-card node.
+
+## Table Class
+
+Every table in the output gets the class `table table-bordered`. Change it with `tableClass`. An empty string removes the class.
+
+```php
+$form->add('content', NuxtEditorField::class)
+    ->editorOptions(new NuxtFieldOptions(
+        tableClass: 'table table-striped',
+    ));
+```
+
 ## Editor Options
 
 `editorOptions()` passes options to the JavaScript editor. Options are
@@ -160,6 +194,35 @@ List options, such as `codeBlockLanguages`, `tableColors`, and
 add to the built-in code block languages or table colors, start from the
 `NuxtFieldOptions::DEFAULT_CODE_BLOCK_LANGUAGES` and
 `NuxtFieldOptions::DEFAULT_TABLE_COLORS` constants.
+
+### Height
+
+The content area is `400px` high by default, and the content scrolls inside it. Set `height` to change that. A number is pixels, and a string is any CSS length.
+
+```php
+$form->add('content', NuxtEditorField::class)
+    ->editorOptions(new NuxtFieldOptions(height: '50vh'));
+
+// Grow with the content. `height` becomes the minimum height.
+$form->add('body', NuxtEditorField::class)
+    ->editorOptions(new NuxtFieldOptions(
+        height: 300,
+        autoHeight: true,
+        maxHeight: 800,
+    ));
+```
+
+`maxHeight` works only with `autoHeight`. Past that height, the content scrolls. Without `maxHeight`, the editor grows without a limit.
+
+### Background Color
+
+The toolbar and the content use the `--nuxt-editor-bg` CSS variable. It defaults to `#fff`. Set it on the editor host or on any parent element, for example in a dark theme:
+
+```css
+[data-bs-theme='dark'] {
+  --nuxt-editor-bg: #212529;
+}
+```
 
 ### Toolbars
 
@@ -443,6 +506,33 @@ editor.focus();
 - `position`: `cursor`, `start`, `end`, `replace-selection` (default), or
   `replace-all`.
 
+## Extending the Editor from JavaScript
+
+The `extensions` and `handlers` options of `u.nuxtEditor()` customize the internal TipTap editor. They are JavaScript-only, and `NuxtFieldOptions` has no matching key.
+
+```js
+u.nuxtEditor('#editor', {
+  // Array: appended to the defaults.
+  // Function: receives the defaults and returns the final list.
+  extensions: (defaults, { tiptap }) => [
+    ...defaults,
+    MyNode(tiptap),
+  ],
+
+  // Object: merged over the built-in handlers.
+  // Function: receives the defaults and returns the final map.
+  handlers: {
+    myAction: {
+      canExecute: () => true,
+      execute: (editor) => ({ run: () => true }),
+      isActive: () => false,
+    },
+  },
+});
+```
+
+The context also has `options`, `uploadImage`, `uploadVideo`, and `uploadFile`. `context.tiptap` exposes `Node`, `Extension`, `mergeAttributes`, `Plugin`, `PluginKey`, `Decoration`, and `DecorationSet`. Use these instead of bundling a second copy of TipTap, which would break the schema identity. Reference a handler from toolbar, slash, or block-menu items by its `kind`.
+
 ## Option Reference
 
 `NuxtFieldOptions` declares these keys. Set them with `configureOptions()`,
@@ -453,6 +543,13 @@ in `NuxtEditorField::$defaultOptions`, or as array keys of `editorOptions()`:
 - `readonly`: opens the editor read-only.
 - `imageUploadUrl`: the endpoint for pasted and dropped images. The field sets
   it from `enableImageUpload()`.
+- `height`: the content area height. A number is pixels. Defaults to `400px`.
+- `autoHeight`: grow with the content. `height` is then the minimum.
+- `maxHeight`: with `autoHeight`, the height where scrolling starts.
+- `videoUploadUrl`, `fileUploadUrl`: the endpoints for video and file
+  uploads. The field sets them from `enableVideoUpload()` and
+  `enableFileUpload()`.
+- `tableClass`: the class set on every table.
 - `props`: extra props passed to the Nuxt UI `UEditor` component.
 - `unicorn`: internal settings. The field sets `stack_name` from `stackName()`,
   so change the name there.

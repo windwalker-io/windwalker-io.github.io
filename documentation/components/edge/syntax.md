@@ -166,6 +166,44 @@ an iteration or stop the loop when the condition is true:
 @endforeach
 ```
 
+### The `$loop` Variable
+
+`@foreach` and `@forelse` define a read-only `$loop` object, as in
+Blade. It is a `Windwalker\Edge\EdgeLoop` instance:
+
+```blade
+@foreach ($users as $user)
+    {{-- $loop->iteration  1-based counter: 1, 2, 3... --}}
+    {{-- $loop->index      0-based counter: 0, 1, 2... --}}
+    {{-- $loop->remaining  items left, or null if not countable --}}
+    {{-- $loop->count      total items, or null if not countable --}}
+    {{-- $loop->first      true on the first iteration --}}
+    {{-- $loop->last       true on the last, null if not countable --}}
+    {{-- $loop->odd        true on 1st, 3rd, 5th... iteration --}}
+    {{-- $loop->even       true on 2nd, 4th, 6th... iteration --}}
+    {{-- $loop->depth      nesting level, starting at 1 --}}
+    {{-- $loop->parent     the outer $loop, or null --}}
+    <li class="{{ $loop->first ? 'first' : '' }}">
+        {{ $loop->iteration }}. {{ $user['name'] }}
+    </li>
+@endforeach
+```
+
+In a nested loop, `$loop->parent` points to the loop of the outer
+level:
+
+```blade
+@foreach ($groups as $group)
+    @foreach ($group['items'] as $item)
+        {{ $loop->parent->iteration }}.{{ $loop->iteration }}
+        {{ $item }}
+    @endforeach
+@endforeach
+```
+
+When the iterated value is not countable, such as a generator,
+`count`, `remaining`, and `last` are `null`.
+
 Use `@switch` with `@case`, `@break`, and `@default` for value matching:
 
 ```blade

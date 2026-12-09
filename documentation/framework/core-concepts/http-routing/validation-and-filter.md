@@ -218,6 +218,20 @@ named form, or pass them in order:
 #[Assert('int', false, true)]            // nullable: false, strict: true
 ```
 
+Repeating an option, or passing more than two positional booleans, throws
+`InvalidArgumentException`:
+
+```php
+#[Assert('int', true, false, true)]
+// ERROR: Assert accepts at most two positional bool options.
+
+#[Assert('int', false, nullable: true)]
+// ERROR: Assert option "nullable" is set more than once.
+
+#[Assert('int', foo: true)]
+// ERROR: Invalid Assert option "foo".
+```
+
 
 ### Required
 

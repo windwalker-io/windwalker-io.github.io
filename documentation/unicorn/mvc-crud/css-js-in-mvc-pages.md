@@ -189,6 +189,14 @@ useKeepAlive(location.href);
 - `useDisableIfStackNotEmpty()`: disables the `[data-task=save]` buttons while an upload is running. TinyMCE uses the same `uploading` stack.
 - `useKeepAlive()`: requests the current URL every 60 seconds, which keeps the session alive while the user edits. It returns a function that stops the timer.
 
+The locked buttons are restored when the form receives a `stop.loading` event. Dispatch it when a submit ends without leaving the page, such as after a failed AJAX request. Buttons that were already disabled before the submit are not touched.
+
+```ts
+document
+  .querySelector('#admin-form')
+  ?.dispatchEvent(new Event('stop.loading'));
+```
+
 ::: warning
 The default button selector of `useDisableOnSubmit()` includes `#admin-toolbar`. The generated views do not set that id. It belongs to the admin layout, which renders the `toolbar-buttons` section. The exact markup depends on your team's admin template. If your layout does not provide `#admin-toolbar`, pass a selector that matches your buttons, or add the `data-dos` attribute to them.
 :::

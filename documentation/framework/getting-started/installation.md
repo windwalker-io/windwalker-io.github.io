@@ -32,6 +32,40 @@ Replace `{folder}` with your project directory. After the dependencies are insta
 Settings are stored in `.env`. To regenerate it later, run `composer env`.
 :::
 
+### Non-interactive Install
+
+For CI or scripts, set the installer's answers as environment variables.
+The installer skips the question for each variable that has a value. An
+empty variable counts as unset.
+
+```shell
+STARTER_APP_NAME="My App" \
+STARTER_APP_SECRET="change-me" \
+STARTER_USE_DATABASE=true \
+STARTER_DATABASE_DRIVER=pdo_mysql \
+STARTER_DATABASE_HOST=localhost \
+STARTER_DATABASE_NAME=my_app \
+STARTER_DATABASE_USER=root \
+STARTER_DATABASE_PASSWORD="secret" \
+composer create-project windwalker/starter my-app ^4.0 \
+    --remove-vcs --no-interaction
+```
+
+- `STARTER_APP_NAME`: the application name.
+- `STARTER_APP_SECRET`: the app secret. A random secret is generated when
+  it is empty.
+- `STARTER_USE_DATABASE`: a boolean such as `true` or `false`.
+- `STARTER_DATABASE_DRIVER`: `pdo_mysql` by default when the install is
+  not interactive.
+- `STARTER_DATABASE_HOST`, `STARTER_DATABASE_NAME`,
+  `STARTER_DATABASE_USER`, and `STARTER_DATABASE_PASSWORD`: the connection
+  settings.
+
+::: tip
+Pass the secret and the password from your CI secret store instead of
+typing them in the shell, so they do not stay in the shell history.
+:::
+
 ## Run the Application
 
 Start the built-in PHP server from the project root:

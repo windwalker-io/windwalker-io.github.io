@@ -120,7 +120,7 @@ Chronos converts to the value objects described in
 ```php
 $date = Chronos::wrap('2024-03-15 09:30:00', 'Asia/Tokyo');
 
-$instant = $date->toInstant();          // Instant
+$instant = $date->asInstant();          // Instant
 $day = $date->toPlainDate();            // PlainDate
 $time = $date->toPlainTime();           // PlainTime
 $dateTime = $date->toPlainDateTime();   // PlainDateTime

@@ -490,3 +490,32 @@ Protection checks the request route and the layout name, not the database
 row. A static layout is blocked only if it matches a `protects` entry, so
 list every internal layout there.
 :::
+
+### Partial Files
+
+A file or directory whose name starts with `__` is a partial. It can be
+included by other layouts, but it cannot be opened by URL. If any path
+segment starts with `__`, `PageView` throws `RouteNotFoundException`.
+
+```blade
+{{-- views/front/page/__header.blade.php --}}
+<header class="site-header">...</header>
+```
+
+```blade
+{{-- views/front/page/campaign/spring.blade.php --}}
+@extends('global.body')
+
+@section('content')
+    @include('__header')
+    <h1>Spring Campaign</h1>
+@endsection
+```
+
+```
+GET /page/campaign/spring   // 200
+GET /page/__header          // ERROR: 404 Not Found
+GET /page/__parts/footer    // ERROR: 404 Not Found
+```
+
+This rule works without a `pages.protects` entry and in debug mode.

@@ -287,7 +287,7 @@ Other errors render as a block with the exception class and the message. Add
 `-v` to `server:start` to show the stack trace for both kinds.
 
 `registerErrorReporting()` sends `display_errors` to `stderr`. The error level
-depends on `APP_ENV`:
+depends on `APP_ENV`. When `APP_ENV` is not set, the runtime uses `prod`:
 
 ```php
 CliServerRuntime::registerErrorReporting(
@@ -323,10 +323,21 @@ A Swoole server stops in three ways:
 - End the parent process. The `finally` block in `runServerProcess()` stops
   the server.
 
+Ctrl+C, `SIGINT`, and `SIGTERM` stop the server gracefully. The command
+calls `stopServer(true)`, which sends `SIGTERM` to the master process.
+Swoole lets the workers finish their current requests. The command waits up
+to 30 seconds, then force kills the server:
+
+```text
+Graceful shutdown timed out, force killing server.
+```
+
 ::: warning
-`stopServer()` sends `SIGKILL` to the manager, the workers, and the master.
-Requests in progress are cut off, and no shutdown handler runs. Do not use
-`server:stop` while a request writes data that must finish.
+`server:stop` is not graceful. It calls `stopServer()` with the defaults
+and sends `SIGKILL` to the manager, the workers, and the master. Requests
+in progress are cut off, and no shutdown handler runs. Do not use it while
+a request writes data that must finish. Stop the foreground process with
+`Ctrl+C` instead.
 :::
 
 With `--watch`, a changed file sends `SIGUSR1` to the master process. Swoole

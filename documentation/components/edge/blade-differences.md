@@ -106,18 +106,6 @@ outer loop, and `@continue` skips the rest of the outer iterations:
 @endforeach
 ```
 
-### The `$loop` Variable
-
-Blade defines `$loop` inside `@foreach` and `@forelse`, with values such as
-`$loop->index` and `$loop->first`. Edge does not define `$loop`. Use an
-explicit index instead:
-
-```blade
-@foreach ($items as $i => $item)
-    <li class="{{ $i === 0 ? 'first' : '' }}">{{ $item }}</li>
-@endforeach
-```
-
 ### Component Attributes
 
 Blade binds tag attributes to the constructor parameters of a class

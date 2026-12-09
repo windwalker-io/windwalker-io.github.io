@@ -103,10 +103,67 @@ application:
 php windwalker queue:retry --all --failer=database
 ```
 
+### Selecting Jobs
+
+Pass IDs or ranges, or narrow the failed jobs with filters. Without IDs,
+filters, or `--all`, the command throws an error. All filters combine
+with AND, and `--all` retries every job that matches them.
+
+```bash
+# By ID and by numeric range
+php windwalker queue:retry 5 10-20
+
+# By failure time (any string strtotime() accepts)
+php windwalker queue:retry --since="-2 hours"
+php windwalker queue:retry --since=2026-01-01 --until=2026-01-31
+
+# By channel, connection, exception text, or job body text
+# (-c and -C can be repeated)
+php windwalker queue:retry -c mail -c sms -C redis
+php windwalker queue:retry -e "Connection timed out"
+php windwalker queue:retry -j App\\Job\\SendMailJob
+
+# Retry the oldest 50 matched jobs, delayed by 60 seconds
+php windwalker queue:retry --all --limit=50 --delay=60
+
+# List the matched jobs without retrying them
+php windwalker queue:retry --since="-1 day" --dry-run
+
+# An invalid time stops the command
+php windwalker queue:retry --since=foo
+# ERROR: Invalid time for --since: foo
+```
+
+A numeric range matches numeric job IDs only. A string ID, such as a
+UUID, is matched exactly.
+
 ::: warning
 A retried job runs its code again. Check that the job is idempotent before
 you retry a batch.
 :::
+
+### Command Reference
+
+Argument:
+
+- `ids...`: Job IDs. Accepts several values and numeric ranges, such as
+  `5 10-20`.
+
+Options:
+
+- `-a, --all`: Retry all failed jobs, or all jobs that match the filters.
+- `-d, --delay=SECONDS`: Delay before a retried job runs. Default `0`.
+- `--failer=NAME`: The failer connection to read from.
+- `--since=TIME`: Only jobs that failed at or after this time.
+- `--until=TIME`: Only jobs that failed at or before this time.
+- `-c, --channel=NAME`: Only jobs of this channel. Repeatable.
+- `-C, --connection=NAME`: Only jobs of this queue connection. Repeatable.
+- `-e, --exception=TEXT`: Only jobs whose exception message contains the
+  text.
+- `-j, --job=TEXT`: Only jobs whose body contains the text, such as a job
+  class name.
+- `-l, --limit=N`: Retry at most N jobs, oldest first.
+- `--dry-run`: List the matched jobs without retrying them.
 
 ## Failer Configuration
 

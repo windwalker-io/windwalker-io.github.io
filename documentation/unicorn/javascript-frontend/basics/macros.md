@@ -131,6 +131,13 @@ useMacro('data', () => {});
 // ERROR: Error: Macro: data already exists.
 ```
 
+To replace an existing macro, pass `override: true`. To keep the existing one and skip the new one without an error, pass `skipExisting: true`. The options are the last argument, for both the object form and the name form. `override` wins when both are set.
+
+```ts
+useMacro({ fadeIn }, { override: true });
+useMacro('fadeIn', fadeIn, { skipExisting: true });
+```
+
 ::: tip
 Declare your macros with `declare module` to get IDE completion for
 `u.` calls. Use the same object you passed to `useMacro()`:

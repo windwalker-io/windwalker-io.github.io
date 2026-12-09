@@ -506,4 +506,5 @@ worker then stays quiet, and `-vv` shows the full trace when you need it.
 - Control retries with [`JobController`](/documentation/framework/services/queue/flow-control#jobcontroller),
   `#[JobFailed]`, and `#[JobBackoff]`. See
   [Flow Control](/documentation/framework/services/queue/flow-control).
-- Replay failed jobs with `queue:retry`.
+- Replay failed jobs with `queue:retry`. It accepts job IDs, ID ranges,
+  and filters. See [Failed Jobs](/documentation/components/queue/failed-jobs).

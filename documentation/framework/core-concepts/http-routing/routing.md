@@ -320,6 +320,20 @@ Use a group for every area of the app, such as `front` and `admin`. The
 name prefix keeps route names unique across areas.
 :::
 
+In debug mode, the router checks route names while it registers the
+route files. A name that is registered twice throws a
+`DuplicateRouteException`. The check includes names built by group
+prefixes and names repeated in different files.
+
+```php
+$router->get('home', '/')
+    ->handler(HomeController::class);
+
+$router->get('home', '/index')
+    ->handler(IndexController::class);
+// ERROR: Route name "home" is already registered.
+```
+
 ### Nested Scopes
 
 Calling `load()` inside a group registers the loaded files under that group.

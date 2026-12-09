@@ -74,6 +74,81 @@ Calling `withHeader()` and discarding the result has no
 effect. This is the most common mistake with PSR-7 objects.
 :::
 
+## Headers
+
+Headers are stored in a `Windwalker\Http\HeadersBag`. It is a
+case-insensitive container with PSR-7 semantics, and it can be used
+alone. Its `with*()` methods return a new bag, like the messages do.
+
+```php
+use Windwalker\Http\HeadersBag;
+
+// From an array
+$headers = new HeadersBag([
+    'Content-Type' => 'application/json',
+    'Accept' => ['text/html', 'application/json'],
+]);
+
+// From a raw header block
+$headers = new HeadersBag(
+    "Content-Type: text/html\r\nX-Foo: bar"
+);
+
+$headers->has('content-type'); // true
+$headers->get('Accept'); // ['text/html', 'application/json']
+$headers->getLine('Accept'); // 'text/html,application/json'
+$headers->getFirst('X-Foo', 'none');
+$headers->all(); // name => string[]
+count($headers);
+
+foreach ($headers as $name => $values) {
+    // ...
+}
+
+// Each call returns a new bag
+$headers = $headers
+    ->withHeader('X-Trace', 'abc')
+    ->withAddedHeader('Accept', 'text/plain')
+    ->withoutHeader('X-Foo')
+    ->withParsed("X-Bar: 1\r\nX-Bar: 2");
+
+// Returns a given bag as is, or builds one from array/string
+$bag = HeadersBag::wrap($input);
+```
+
+Every constructor of a request or response, such as `Request`,
+`Response`, and `JsonResponse`, accepts `array|string|HeadersBag` as
+`$headers`. A string is parsed as a raw header block:
+
+```php
+use Windwalker\Http\Response\JsonResponse;
+
+$response = new JsonResponse(
+    ['id' => 1],
+    201,
+    "X-Request-Id: 42\r\nCache-Control: no-store",
+);
+```
+
+To set many headers on an existing message, use `withHeaders()`. It
+accepts the same three types. By default, each given header overrides
+the same-named header and the other headers are kept. Pass `true` as
+the second argument to replace all headers:
+
+```php
+// Merge: other existing headers are kept
+$request = $request->withHeaders([
+    'Accept' => 'application/json',
+    'X-Trace' => 'abc',
+]);
+
+// Replace: only the given headers remain
+$request = $request->withHeaders(
+    "Accept: application/json",
+    true,
+);
+```
+
 ## Requests
 
 `Request` is the outgoing message. Read it with `getMethod()`,

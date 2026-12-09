@@ -35,16 +35,32 @@ value, or `tcp://127.0.0.1:9912` when that is not set. The default format is `cl
 
 ```bash
 php windwalker auto-complete
-php windwalker auto-complete -s zsh -f
+php windwalker auto-complete --shell-type=bash --force
 ```
 
-The command writes `~/.windwalker_completion_<shell>` and adds a
-`source` line to your shell profile (`~/.zshrc`, or `~/.bashrc` or
-`~/.bash_profile`). Open a new terminal, or run the `source` line
-yourself, to activate it.
+The command writes `~/.windwalker_completion_<shell>` and appends a line
+such as `. "$HOME/.windwalker_completion_<shell>"` to your shell profile.
+Open a new terminal to activate it.
+
+- zsh: registers the hook in `~/.zshrc`.
+- bash: registers the hook in `~/.bashrc` and in the first existing file
+  of `~/.bash_profile`, `~/.bash_login`, and `~/.profile`. It creates
+  `~/.bash_profile` when none exists. The line added to `~/.profile` runs
+  only under bash.
+
+The bash hook does not need the `bash-completion` package. The command
+reads `HOME`, or `USERPROFILE` in Git Bash on Windows, and fails when
+neither points to a directory. Other shells throw
+`No support for <shell> now.`
 
 - `-s, --shell-type`: `zsh` or `bash`. Defaults to the name of `$SHELL`.
 - `-f, --force`: overwrite an existing completion file.
+
+::: info
+Remove an old hand-written `source` line for the completion file from
+your profile, so the shell does not load the hook twice. The command skips
+a profile that already contains the hook name.
+:::
 
 ::: info
 Completion for command names is always available. Completion for

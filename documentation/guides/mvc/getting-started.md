@@ -246,7 +246,7 @@ See [Debugging](../start/debugging) for details, including `DEV_ALLOW_IPS` and v
 
 ## CLI Auto-completion
 
-Windwalker supports auto-completion for macOS ZSH. Run this once:
+Windwalker supports auto-completion for zsh and bash. Run this once:
 
 ```bash
 php windwalker auto-complete

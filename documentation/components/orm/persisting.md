@@ -529,7 +529,8 @@ must be unique.
 `updateOneOrCreate()` looks for a row whose condition fields match the item.
 When the row exists, the item updates it. When no row matches, the item is
 inserted. The condition fields default to the primary key, and they must be
-present in `$item`.
+present in `$item`. The condition fields can be non-key columns. When
+the row is found, it keeps its primary key.
 
 ```php
 $quizMap = $orm->updateOneOrCreate(

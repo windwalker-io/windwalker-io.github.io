@@ -214,6 +214,8 @@ $form->add('image', SingleImageDragField::class)
     ->required(true);
 ```
 
+The field skips the server-side required check, because the uploaded file is not part of the text value. The HTML `required` attribute stays for the browser, so enforce the rule in your own validation if the image must exist.
+
 ::: info
 Clearing the value does not delete the stored file. The form saves an empty
 value, and the old file stays in storage.
@@ -224,6 +226,22 @@ The browser checks the file type and the crop. It does not validate the
 upload. Check the type and the size on the server, and use a profile with
 an `accept` list for uploads from the browser.
 :::
+
+## Changing Options at Runtime
+
+The field renders as a `<uni-sid>` custom element. Call `setOptions()` on it to merge new options after the page loads, for example when another input decides the image size. The option keys use the JavaScript names, such as `width`, `height`, `max_width`, `max_size`, `accept`, and `crop`.
+
+```ts
+const sid = document.querySelector<any>('uni-sid');
+
+sid.setOptions({
+  width: 1200,
+  height: 630,
+  accept: ['image/png'],
+});
+```
+
+Size, accept, crop, and ajax options take effect on the next action, and the size notice is rendered again. Changing `modalTarget` after connection is not supported.
 
 ## Options Reference
 
