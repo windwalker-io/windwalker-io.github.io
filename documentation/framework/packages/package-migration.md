@@ -24,7 +24,9 @@ public function migrate(PackageMigrator $migrator): void
 {
     $migrator->addDbMigrate('1.1.0')
         ->migrationFiles(
-            'resources/migrations/1.1.0/add_summary.sql'
+            static::path(
+                'resources/migrations/2026121500000001_AddSummary.php'
+            )
         );
 }
 ```
@@ -47,7 +49,9 @@ class PortfolioPackage extends AbstractPackage
     {
         $migrator->addDbMigrate('1.0.0')
             ->migrationFiles(
-                'resources/migrations/1.0.0/create_portfolio.sql'
+                static::path(
+                    'resources/migrations/2026121500000001_CreatePortfolio.php'
+                )
             )
             ->checkEntitiesNotOverrides(
                 Entity\Portfolio::class
@@ -55,7 +59,9 @@ class PortfolioPackage extends AbstractPackage
 
         $migrator->addDbMigrate('1.1.0')
             ->migrationFiles(
-                'resources/migrations/1.1.0/add_summary.sql'
+                static::path(
+                    'resources/migrations/2026121500000002_AddSummary.php'
+                )
             )
             ->checkEntitiesNotOverrides(
                 Entity\Portfolio::class
@@ -64,7 +70,8 @@ class PortfolioPackage extends AbstractPackage
 }
 ```
 
-Migration file paths are relative to the package root.
+Use `static::path()` to point to a PHP migration entry file owned by the
+package. The entry file path is relative to the package root.
 
 ## Entity Overrides
 
